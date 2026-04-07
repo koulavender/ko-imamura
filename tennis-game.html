@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tennis Game</title>
+    <style>
+        canvas {
+            background: #eee;
+            display: block;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const context = canvas.getContext('2d');
+
+        const paddleWidth = 10;
+        const paddleHeight = 100;
+        const ballSize = 10;
+
+        let playerY = (canvas.height - paddleHeight) / 2;
+        let enemyY = (canvas.height - paddleHeight) / 2;
+        let ballX = canvas.width / 2;
+        let ballY = canvas.height / 2;
+        let ballSpeedX = 5;
+        let ballSpeedY = 5;
+        let enemySpeed = 5;
+
+        function draw() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = 'black';
+            context.fillRect(0, playerY, paddleWidth, paddleHeight);
+            context.fillRect(canvas.width - paddleWidth, enemyY, paddleWidth, paddleHeight);
+            context.beginPath();
+            context.arc(ballX, ballY, ballSize, 0, Math.PI * 2);
+            context.fill();
+        }
+
+        function update() {
+            // Move ball
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+
+            // Handle ball collision with top and bottom
+            if (ballY + ballSize > canvas.height || ballY - ballSize < 0) {
+                ballSpeedY = -ballSpeedY;
+            }
+
+            // Handle ball collision with paddles
+            if (ballX < paddleWidth) {
+                if (ballY > playerY && ballY < playerY + paddleHeight) {
+                    ballSpeedX = -ballSpeedX;
+                } else {
+                    resetBall();
+                }
+            } else if (ballX > canvas.width - paddleWidth) {
+                if (ballY > enemyY && ballY < enemyY + paddleHeight) {
+                    ballSpeedX = -ballSpeedX;
+                } else {
+                    resetBall();
+                }
+            }
+
+            // Move enemy paddle
+            if (ballY < enemyY) {
+                enemyY -= enemySpeed;
+            } else if (ballY > enemyY + paddleHeight) {
+                enemyY += enemySpeed;
+            }
+
+            // Keep paddles within canvas
+            playerY = Math.min(Math.max(playerY, 0), canvas.height - paddleHeight);
+            enemyY = Math.min(Math.max(enemyY, 0), canvas.height - paddleHeight);
+        }
+
+        function resetBall() {
+            ballX = canvas.width / 2;
+            ballY = canvas.height / 2;
+            ballSpeedX = -ballSpeedX;
+        }
+
+        function gameLoop() {
+            draw();
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            switch(event.key) {
+                case 'ArrowUp':
+                    playerY -= 20;
+                    break;
+                case 'ArrowDown':
+                    playerY += 20;
+                    break;
+            }
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>
